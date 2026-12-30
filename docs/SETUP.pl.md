@@ -1,0 +1,75 @@
+# Google Health MCP: instrukcja po polsku
+
+Dzięki temu Claude może czytać Twoje dane z Fitbita lub Pixel Watcha: sen, HRV, tętno spoczynkowe, kroki, strefy tętna, SpO2, oddech i treningi. Narzędzie jest darmowe, ma dostęp tylko do odczytu i działa na Twoim własnym serwerze.
+
+## Jak korzystać
+
+Pytaj Claude'a normalnie, po polsku:
+
+- „Jak spałem dziś w nocy? Czy jestem zregenerowany na mocny trening?”
+- „Pokaż HRV i tętno spoczynkowe z ostatnich 2 tygodni.”
+- „Ile miałem kroków i minut w strefach w listopadzie?”
+- „Jakie treningi zapisał zegarek w tym tygodniu?”
+- „Jak zmieniała się moja waga i tkanka tłuszczowa od września?”
+- „Czy temperatura skóry w nocy była podwyższona w tym tygodniu?”
+
+Dostępne dane: sen, HRV, tętno spoczynkowe i w ciągu dnia, strefy tętna, SpO₂, częstość oddechu, temperatura skóry, aktywność (kroki, dystans, piętra, przewyższenia, kalorie, czas siedzenia), treningi z trasami GPS, VO₂ max, waga, tkanka tłuszczowa, BMI, jedzenie i woda, glukoza, EKG, powiadomienia o nieregularnym rytmie i sesje mindfulness. Narzędzie zwraca tylko to, co mierzy Twoje urządzenie albo co wpisujesz w aplikacji.
+
+Sen jest przypisany do dnia, w którym się obudziłeś. Dane pojawiają się po synchronizacji opaski z aplikacją na telefonie.
+
+## Instalacja
+
+Działa w Claude na iOS, Androidzie, w przeglądarce i na komputerze. Potrzebujesz konta Google, którym logujesz się w aplikacji Fitbit / Google Health na telefonie, oraz darmowych kont GitHub i Cloudflare. Bez terminala. Używasz tylko Claude Desktop na Macu? [Wersja lokalna](#wersja-lokalna-claude-desktop-na-macu) nie wymaga GitHuba ani Cloudflare.
+
+**1. Utwórz klucz Google.** Otwórz stronę [aplikacji osobistej](https://console.cloud.google.com/auth/overview/personal).
+
+   > **Najpierw sprawdź konto w prawym górnym rogu.** Musi to być konto Google, którego używasz w aplikacji Fitbit / Google Health na telefonie. Klucz działa tylko dla konta, które go utworzyło.
+
+   Wypełnij ją tak (w nawiasach nazwy po angielsku) i kliknij *Dalej* (*Continue*):
+   - **Projekt** (*Select project*): zostaw tworzenie nowego projektu
+   - **Typ aplikacji** (*Application type*): aplikacja internetowa (*Web application*)
+   - **Nazwa** (*Name*): zostaw proponowaną, widzisz ją tylko Ty
+   - **Źródła JavaScript** (*Authorised JavaScript origins*): zostaw puste
+   - **URI przekierowania** (*Authorised redirect URIs*): dodaj `http://localhost:8765/oauth/callback`
+   - **Klient dla agenta AI** (*Use this client for an AI-powered agent*): zaznacz, Google wymaga tego dla serwerów MCP
+   - **Zasady dotyczące danych użytkowników** (*Google API services user data policy*): przeczytaj i zaznacz zgodę
+
+   Zachowaj **Client ID** i **Client secret** (albo pobierz plik JSON).
+
+**2. Włącz Google Health API.** Otwórz [stronę API](https://console.cloud.google.com/apis/library/health.googleapis.com), sprawdź u góry, czy wybrany jest projekt z kroku 1 (`personal-mode-app`), i kliknij **Włącz**.
+
+**3. Uruchom swój serwer.** Kliknij przycisk, zaloguj się i wklej Client ID oraz Client secret, gdy Cloudflare o nie zapyta.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/stasnowaczyk/google-health-mcp)
+
+**4. Otwórz adres nowego serwera** (`https://….workers.dev`). Zobaczysz tam dwa adresy do skopiowania:
+   - URI przekierowania: dodaj go w [kliencie Google](https://console.cloud.google.com/auth/clients),
+   - adres connectora: w Claude wejdź w **Settings → Connectors → Add custom connector** i wklej go.
+
+**5. Kliknij Connect**, zaloguj się przez Google i zaznacz **wszystkie** zgody.
+
+Gotowe. Zapytaj Claude'a, jak spałeś.
+
+Serwer dla rodziny, zwykła aplikacja Google (gdy aplikacja osobista nie działa) i aktualizacje są opisane w [README](../README.md#setup).
+
+### Wersja lokalna (Claude Desktop na Macu)
+
+Zrób kroki 1 i 2. Potem pobierz [`google-health-mcp.mcpb`](https://github.com/stasnowaczyk/google-health-mcp/releases/latest/download/google-health-mcp.mcpb), kliknij go dwa razy i wklej Client ID oraz Client secret. Przy pierwszym pytaniu otworzy się logowanie Google: zaznacz wszystkie zgody i zapytaj jeszcze raz.
+
+## Problemy
+
+| Objaw | Co zrobić |
+|---|---|
+| `redirect_uri_mismatch` | Adres przekierowania w Google musi się zgadzać co do znaku. Nowy może zacząć działać po ponad 5 minutach. |
+| „The Google Health API is not enabled” | Zrób krok 2 z właściwym projektem. |
+| „not linked to Google Health” | Użyj konta Google, którym logujesz się w aplikacji Fitbit / Google Health na telefonie. Jeśli klucz powstał na innym koncie, powtórz krok 1 na właściwym. |
+| „Missing permission” | Rozłącz connector w Claude, połącz ponownie i zaznacz wszystkie zgody. |
+| „access expired or was revoked” | Połącz connector ponownie (lokalnie: uruchom `setup` jeszcze raz). |
+| `client_user_mismatch` | Aplikacja osobista działa tylko dla konta, które ją utworzyło. |
+| Wdrożenie się nie udaje: brak subdomeny `workers.dev` | W panelu Cloudflare wdróż raz *Workers & Pages → Create → Hello World*, usuń go i spróbuj ponownie. |
+| Brak danych z dzisiaj | Zsynchronizuj opaskę w aplikacji na telefonie. |
+| Złe godziny | Połącz connector ponownie albo dodaj sekret `TIME_ZONE`, np. `Europe/Warsaw`. |
+
+## Zastrzeżenia
+
+Projekt jest nieoficjalny i niezależny. Nie jest powiązany z Google, Fitbit ani Anthropic. Nazwy Google, Google Health, Fitbit i Claude są znakami towarowymi ich właścicieli i służą tu tylko do opisu, z czym program współpracuje. To nie jest wyrób medyczny i nie daje porad medycznych. Wdrażając własną kopię, tworzysz własną aplikację w Google Cloud i odpowiadasz za przestrzeganie [warunków Google Health API](https://developers.google.com/health/policies/health-api-developer-terms-and-conditions). Program służy do odczytu własnych danych, nie do zbierania danych innych osób.
