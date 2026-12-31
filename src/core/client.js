@@ -167,5 +167,5 @@ export function createClient({ getAccessToken, reauthHint }) {
   /** GPS track of one exercise as TCX (Training Center XML). Needs the location scope. */
   const exportTcx = (pointName) => request(`/dataTypes/exercise/dataPoints/${encodeURIComponent(pointName.split("/").pop())}:exportExerciseTcx`, { query: { alt: "media" }, text: true });
 
-  return { request, exportTcx, listPoints, dailyRollUp, rollUp, getIdentity: () => request("/identity") };
+  return { request, exportTcx, listPoints, dailyRollUp, rollUp, getIdentity: () => request("/identity"), getIrnProfile: () => request("/irnProfile") };
 }

@@ -413,6 +413,16 @@ export function registerTools(server, { client, timeZone, connectionInfo = async
   );
 
   tool(
+    "health_irn_profile",
+    "Irregular rhythm notification (IRN) profile: whether the user has onboarded, whether they are currently enrolled, and the time of the last analyzable data synced (updateTime, UTC). Read only.",
+    {},
+    async () => {
+      const { enrollmentStatus, onboardingStatus, updateTime } = await client.getIrnProfile();
+      return { enrollmentStatus, onboardingStatus, updateTime };
+    },
+  );
+
+  tool(
     "health_connection_status",
     "Checks that the Google Health connection works. Use when data looks missing or a tool reports a sign-in or permission error.",
     {},

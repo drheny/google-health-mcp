@@ -115,7 +115,7 @@ Still stuck? [Open an issue](https://github.com/stasnowaczyk/google-health-mcp/i
 Sleep, HRV, heart rate, SpO₂, breathing, temperature, activity, workouts and GPS routes, VO₂ max, weight, food and water, blood glucose, ECG and mindfulness. You only get what your device and apps record. Two ready-made prompts, *Daily check-in* and *Weekly review*, are in Claude's **+** menu.
 
 <details>
-<summary><b>All 20 tools</b></summary>
+<summary><b>All 21 tools</b></summary>
 
 | Tool | What it returns |
 |---|---|
@@ -138,6 +138,7 @@ Sleep, HRV, heart rate, SpO₂, breathing, temperature, activity, workouts and G
 | `health_heart_rhythm` | ECG results and irregular rhythm notifications (device-reported, not a diagnosis) |
 | `health_mindfulness` | Mindfulness and meditation sessions |
 | `health_raw_data` | Advanced: raw records of any of 36 Google Health data types, for anything the tools above do not cover |
+| `health_irn_profile` | Irregular rhythm notifications: onboarding, enrollment and last analyzable data synced |
 | `health_connection_status` | Connection check |
 
 </details>
