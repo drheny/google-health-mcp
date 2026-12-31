@@ -109,6 +109,10 @@
       "description": "Advanced: raw records of any of 36 Google Health data types, for anything the tools above do not cover"
     },
     {
+      "name": "health_irn_profile",
+      "description": "Irregular rhythm notifications: onboarding, enrollment and last analyzable data synced"
+    },
+    {
       "name": "health_connection_status",
       "description": "Connection check"
     }

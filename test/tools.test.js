@@ -28,11 +28,17 @@ const tenDays = Array.from({ length: 10 }, (_, i) => i + 1);
 
 test("no tool passes off a Google API failure as missing data", async () => {
   const down = async () => { throw new Error("API is down"); };
-  const tools = loadTools({ listPoints: down, dailyRollUp: down, rollUp: down, exportTcx: down, getIdentity: down });
+  const tools = loadTools({ listPoints: down, dailyRollUp: down, rollUp: down, exportTcx: down, getIdentity: down, getIrnProfile: down });
   for (const [name, handler] of Object.entries(tools)) {
     const res = await handler(name === "health_raw_data" ? { data_type: "steps" } : {});
     assert.match(res.content[0].text, /API is down/, `${name} hides the error`);
   }
+});
+
+test("health_irn_profile returns the enrollment fields without the resource name", async () => {
+  const profile = { enrollmentStatus: false, onboardingStatus: true, updateTime: "2026-12-10T05:00:00Z" };
+  const client = { getIrnProfile: async () => ({ name: "users/123/irnProfile", ...profile }) };
+  assert.deepEqual(await call(client, "health_irn_profile"), profile);
 });
 
 test("health_daily_overview reports a failed activity request", async () => {
